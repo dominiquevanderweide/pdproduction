@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Contact, P/D Production</title>
 <meta name="description" content="Aan tafel? Neem contact op met P/D Production, Petra Holland en Dominique van der Weide. Stuur een bericht of mail ons direct." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -73,7 +73,7 @@
                Zolang de key niet is ingevuld, toont het formulier alleen
                de bedank-melding (demo-modus).
                ============================================================ -->
-          <input type="hidden" name="access_key" value="206d4747-b101-4571-b1c0-55a74f542859" />
+          <input type="hidden" name="access_key" value="VERVANG_MIJ" />
           <input type="hidden" name="subject" value="Nieuwe aanvraag via pdproduction.nl" />
           <input type="hidden" name="from_name" value="PD Production website" />
           <!-- honeypot tegen spam: blijft leeg voor echte bezoekers -->
@@ -214,29 +214,27 @@
     }
 
     var key = (form.access_key && form.access_key.value || "").trim();
+    lock(true);
 
     // Demo-modus: zolang er geen echte Web3Forms-key is ingevuld,
     // tonen we alleen de bedank-melding (verstuurt niets).
-    if (!key || key === "VERVANG_MIJ") { lock(true); showSuccess(); return; }
+    if (!key || key === "VERVANG_MIJ") { showSuccess(); return; }
 
-    // Collect FormData BEFORE locking — disabled fields are excluded from FormData.
-    var payload = new FormData(form);
-    lock(true);
     if (btn) btn.innerHTML = "Versturen…";
     fetch("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Accept": "application/json" },
-      body: payload
+      body: new FormData(form)
     })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         if (data && data.success) { showSuccess(); }
-        else { throw new Error((data && data.message) || JSON.stringify(data) || "mislukt"); }
+        else { throw new Error(data && data.message || "mislukt"); }
       })
-      .catch(function (err) {
+      .catch(function () {
         lock(false);
         if (btn) btn.innerHTML = btnLabel;
-        alert("Er ging iets mis bij het versturen.\n\nFoutmelding: " + (err && err.message ? err.message : err) + "\n\nMail ons gerust direct via info@pdproduction.nl.");
+        alert("Er ging iets mis bij het versturen. Mail ons gerust direct via info@pdproduction.nl.");
       });
   });
 })();

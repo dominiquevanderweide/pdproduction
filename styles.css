@@ -5,15 +5,15 @@
 
 :root {
   /* Palette — warm earthy */
-  --paper:      #F4EBDD;  /* primary cream background */
-  --sand:       #E8D9C2;  /* secondary panel */
-  --sand-soft:  #EFE3D2;
+  --paper:      #E9DAC2;  /* primary cream background */
+  --sand:       #DCC6A6;  /* secondary panel */
+  --sand-soft:  #E3D0B4;
   --ink:        #211B14;  /* deep espresso (near-black, warm) */
   --ink-soft:   #4A4036;
   --muted:      #8A7B69;
   --accent:     #BC5A33;  /* terracotta */
   --accent-deep:#97431F;
-  --on-dark:    #F4EBDD;
+  --on-dark:    #E9DAC2;
   --on-dark-mut:#B7A892;
   --line:       rgba(33, 27, 20, 0.14);
   --line-dark:  rgba(244, 235, 221, 0.16);
@@ -38,7 +38,6 @@ html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
   margin: 0;
-  overflow-x: hidden;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
@@ -144,25 +143,12 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 800; line-height
 /* ---------- Navigation ---------- */
 .site-nav {
   position: sticky; top: 0; z-index: 60;
-  border-bottom: 1px solid var(--line);
-  /* push content below device notch / status bar */
-  padding-top: max(env(safe-area-inset-top, 0px), 0px);
-}
-@supports not (padding-top: env(safe-area-inset-top)) {
-  /* fallback for browsers that don't support env(): keep the nav intact */
-  .site-nav { padding-top: 0; }
-}
-/* backdrop on a pseudo so backdrop-filter does NOT create a fixed-pos containing block
-   (backdrop-filter on the element itself would trap position:fixed children like the mobile menu) */
-.site-nav::before {
-  content: '';
-  position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: color-mix(in srgb, var(--paper) 86%, transparent);
   backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
 }
-.site-nav.on-dark { border-bottom-color: var(--line-dark); color: var(--on-dark); }
-.site-nav.on-dark::before { background: color-mix(in srgb, var(--ink) 80%, transparent); }
-.nav-inner { display: flex; align-items: center; justify-content: space-between; min-height: 76px; padding-block: 14px; }
+.site-nav.on-dark { background: color-mix(in srgb, var(--ink) 80%, transparent); border-bottom-color: var(--line-dark); color: var(--on-dark); }
+.nav-inner { display: flex; align-items: center; justify-content: space-between; height: 76px; }
 .brand { display: flex; align-items: baseline; gap: 0.5ch; font-family: var(--font-display); font-weight: 800; font-size: 1.18rem; letter-spacing: -0.02em; text-transform: uppercase; }
 .brand .amp { color: var(--accent); font-family: var(--font-serif); font-style: italic; font-weight: 500; text-transform: none; }
 .nav-links { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 40px); list-style: none; margin: 0; padding: 0; }
@@ -190,15 +176,12 @@ h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 800; line-height
 @media (max-width: 860px) {
   .nav-toggle { display: inline-flex; }
   .nav-links {
-    position: fixed; top: 0; left: 0; right: 0;
-    padding-top: calc(max(env(safe-area-inset-top, 0px), 0px) + 76px + 28px + 14px);
+    position: fixed; inset: 76px 0 auto 0;
     flex-direction: column; align-items: flex-start; gap: 0;
     background: var(--ink); color: var(--on-dark);
-    padding-inline: var(--gutter);
-    padding-bottom: 40px;
+    padding: 16px var(--gutter) 40px;
     transform: translateY(-120%); transition: transform .4s var(--ease);
     border-bottom: 1px solid var(--line-dark);
-    z-index: 59;
   }
   .nav-links.open { transform: translateY(0); }
   .nav-links a { font-size: 1.5rem; font-family: var(--font-display); padding: 14px 0; width: 100%; text-transform: none; letter-spacing: -0.01em; }
@@ -583,78 +566,54 @@ img, video, iframe { max-width: 100%; }
 }
 
 /* =========================================================
-   EXTRA MOBIELE VERFIJNINGEN
+   PORTFOLIO: projecten per opdrachtgever + pop-up
    ========================================================= */
-
-/* Alle koppen breken netjes af – nooit horizontaal overflow */
-h1, h2, h3, h4,
-.h-xl, .h-lg, .h-md,
-.page-title, .display, .hero__title, .cta__title, .bigquote {
-  overflow-wrap: break-word;
-  word-break: break-word;
+.cases { border-top: 1px solid var(--line); }
+.case { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap: clamp(24px,4.5vw,72px); align-items: center; padding-block: clamp(32px,5vw,64px); border-bottom: 1px solid var(--line); cursor: pointer; }
+.case:nth-child(even) .case__cover { order: 2; }
+.case__cover { position: relative; display: block; width: 100%; aspect-ratio: 16/10; padding: 0; border: 0; overflow: hidden; border-radius: var(--r); background: var(--sand); cursor: pointer; }
+.case__cover img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease); }
+.case:hover .case__cover img { transform: scale(1.04); }
+.case__count { position: absolute; left: 16px; bottom: 16px; font-family: var(--font-body); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; background: var(--paper); color: var(--ink); padding: 7px 12px; border-radius: 999px; }
+.case__empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--sand); transition: background 0.4s var(--ease); }
+.case:hover .case__empty { background: color-mix(in srgb, var(--sand) 80%, var(--accent)); }
+.case__empty-name { font-family: var(--font-serif); font-style: italic; font-size: clamp(2rem,4.4vw,3.6rem); color: var(--ink); line-height: 1; }
+.case__empty-note { font-family: var(--font-body); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); }
+.case__brand { display: flex; align-items: center; gap: 16px; }
+#cm-logo { display: contents; }
+.case__logo { width: 64px; height: 64px; border-radius: var(--r); object-fit: cover; flex: 0 0 auto; box-shadow: 0 0 0 1px var(--line); }
+.case__logo--contain { object-fit: contain; background: #fff; padding: 6px; }
+.case__num { display: block; font-family: var(--font-serif); font-style: italic; font-size: 1.35rem; color: var(--accent); }
+.case__client { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.4rem,5vw,4.4rem); line-height: 0.95; letter-spacing: -0.03em; margin: 0.15em 0 0.35em; transition: color 0.3s; }
+.case:hover .case__client { color: var(--accent); }
+.case__meta { font-family: var(--font-body); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.case__intro { color: var(--ink-soft); max-width: 42ch; margin: 18px 0 0; text-wrap: pretty; }
+.case__tags { display: flex; gap: 8px; flex-wrap: wrap; margin: 22px 0 26px; }
+.case__open .arrow { transition: transform 0.3s var(--ease); }
+.case:hover .case__open { background: var(--accent); border-color: var(--accent); }
+.case:hover .case__open .arrow { transform: translateX(4px); }
+@media (max-width: 820px){
+  .case { grid-template-columns: 1fr; gap: 20px; }
+  .case:nth-child(even) .case__cover { order: 0; }
+  .case__open { width: 100%; justify-content: center; }
 }
 
-/* Hero-titel schaalt verder terug op smalle telefoons */
-@media (max-width: 480px) {
-  .hero__title { font-size: clamp(2.2rem, 10vw, 3.4rem); }
-  .hero__title .serif-accent { font-size: 0.52em; }
-}
-@media (max-width: 360px) {
-  .hero__title { font-size: clamp(1.9rem, 9vw, 2.8rem); }
-}
+.pf-subtitle { font-family: var(--font-display); font-weight: 800; font-size: clamp(2rem,4.4vw,3.6rem); line-height: 1; letter-spacing: -0.03em; margin: 0 0 clamp(24px,3vw,40px); }
 
-/* Filterbalk scrollt horizontaal op kleine schermen ipv omslaan */
-@media (max-width: 560px) {
-  .filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 8px;
-    scrollbar-width: none;
-    /* fade-out aan de rechterrand geeft aan dat er meer is */
-    -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);
-    mask-image: linear-gradient(to right, black 85%, transparent 100%);
-  }
-  .filters::-webkit-scrollbar { display: none; }
-  .filter { flex-shrink: 0; }
-}
-
-/* Footer wordt volledig éénkoloms op telefoon */
-@media (max-width: 480px) {
-  .footer-grid { grid-template-columns: 1fr; gap: 32px; }
-  .footer-bottom { flex-direction: column; gap: 6px; text-align: center; }
-}
-
-/* Minimale tikoppervlaktes (Apple/Google-richtlijn: 44px) */
-@media (max-width: 860px) {
-  .btn { min-height: 44px; }
-  .filter { min-height: 44px; }
-  .proj__play { width: 52px; height: 52px; }
-}
-
-/* Kaart-titels knippen nooit af, maar wrappen netjes */
-.proj__title, .proj__meta { overflow-wrap: break-word; }
-
-/* Contactkaarten stapelen op de smalste schermen */
-@media (max-width: 360px) {
-  .contact-card { padding: 16px; }
-  .form-row { grid-template-columns: 1fr; gap: 0; }
-}
-
-/* Paginatitel (over-ons, portfolio) schaalt veilig terug */
-@media (max-width: 480px) {
-  .page-title { font-size: clamp(2.2rem, 8vw, 3.4rem); }
-}
-
-/* CTA-sectie: knop altijd vol breedte en netjes gecentreerd op mobiel */
-@media (max-width: 760px) {
-  .cta p { display: flex; justify-content: center; }
-  .cta .btn { width: auto; min-width: min(100%, 300px); }
-}
-
-/* Profiel-foto's op smal scherm max. de helft van de viewport hoog */
-@media (max-width: 820px) {
-  .profile__photo img, .about-portrait img { max-height: 70vw; object-fit: cover; }
-}
+.case-modal { position: fixed; inset: 0; z-index: 200; background: rgba(33,27,20,0.72); display: flex; align-items: flex-end; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s var(--ease); }
+.case-modal.open { opacity: 1; pointer-events: auto; }
+.case-modal__panel { width: min(1180px,100%); max-height: 92vh; overflow-y: auto; background: var(--paper); border-radius: var(--r-lg) var(--r-lg) 0 0; padding: clamp(24px,4vw,56px); transform: translateY(40px); transition: transform 0.4s var(--ease); }
+.case-modal.open .case-modal__panel { transform: none; }
+.case-modal__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.case-modal__title { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.2rem,5vw,4rem); line-height: 0.95; letter-spacing: -0.03em; margin: 0.15em 0 0.35em; }
+.case-modal__close { flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background 0.25s, color 0.25s; }
+.case-modal__close:hover { background: var(--ink); color: var(--paper); }
+.case-modal__close svg { width: 20px; height: 20px; }
+.case-modal__grid { columns: 2 280px; column-gap: 16px; margin-top: 18px; }
+.case-modal__sub { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.5rem,2.6vw,2.2rem); letter-spacing: -0.02em; margin: clamp(32px,4vw,56px) 0 0; padding-top: 20px; border-top: 1px solid var(--line); display: flex; align-items: baseline; gap: 10px; }
+.case-modal__sub span { font-family: var(--font-body); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; color: var(--muted); }
+.case-modal__grid figure { margin: 0 0 16px; break-inside: avoid; }
+.case-modal__grid img, .case-modal__grid video { width: 100%; height: auto; display: block; border-radius: var(--r); background: var(--ink); }
+.case-modal__empty { color: var(--muted); padding: 40px 0; margin: 0; }
 
 
